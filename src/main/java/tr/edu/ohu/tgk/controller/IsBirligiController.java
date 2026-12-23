@@ -1,17 +1,15 @@
 package tr.edu.ohu.tgk.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tr.edu.ohu.tgk.model.IsBirligi;
 import tr.edu.ohu.tgk.repository.IsBirligiRepository;
+import tr.edu.ohu.tgk.service.GorselDepolama;
 
 import java.io.IOException;
-import java.nio.file.*;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/is-birlikleri")
@@ -19,9 +17,7 @@ import java.util.UUID;
 public class IsBirligiController {
 
     private final IsBirligiRepository isBirligiRepository;
-
-    @Value("${app.upload.dir}")
-    private String uploadDir;
+    private final GorselDepolama gorselDepolama;
 
     @GetMapping
     public List<IsBirligi> tumunuGetir() {
@@ -42,23 +38,7 @@ public class IsBirligiController {
         isBirligi.setAciklama(aciklama);
 
         if (dosya != null && !dosya.isEmpty()) {
-            String icerikTuru = dosya.getContentType();
-            if (icerikTuru == null || !icerikTuru.startsWith("image/")) {
-                return ResponseEntity.badRequest().body("Sadece resim dosyaları yüklenebilir.");
-            }
-
-            Path yuklemeKlasoru = Paths.get(uploadDir);
-            if (!Files.exists(yuklemeKlasoru)) {
-                Files.createDirectories(yuklemeKlasoru);
-            }
-
-            String orijinalAd = dosya.getOriginalFilename();
-            String uzanti = (orijinalAd != null && orijinalAd.contains("."))
-                    ? orijinalAd.substring(orijinalAd.lastIndexOf("."))
-                    : ".png";
-            String benzersizAd = "isbirligi-" + UUID.randomUUID() + uzanti;
-
-            Files.copy(dosya.getInputStream(), yuklemeKlasoru.resolve(benzersizAd), StandardCopyOption.REPLACE_EXISTING);
+            String benzersizAd = gorselDepolama.kaydet(dosya, "isbirligi");
             isBirligi.setDosyaAdi(benzersizAd);
             isBirligi.setLogoUrl("/uploads/" + benzersizAd);
         }
@@ -69,12 +49,7 @@ public class IsBirligiController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> sil(@PathVariable Long id) {
         isBirligiRepository.findById(id).ifPresent(item -> {
-            if (item.getDosyaAdi() != null) {
-                try {
-                    Files.deleteIfExists(Paths.get(uploadDir).resolve(item.getDosyaAdi()));
-                } catch (IOException ignored) {
-                }
-            }
+            gorselDepolama.sil(item.getDosyaAdi());
             isBirligiRepository.deleteById(id);
         });
         return ResponseEntity.noContent().build();

@@ -1,18 +1,16 @@
 package tr.edu.ohu.tgk.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import tr.edu.ohu.tgk.model.EtkinlikFotografi;
 import tr.edu.ohu.tgk.repository.EtkinlikFotografiRepository;
+import tr.edu.ohu.tgk.service.GorselDepolama;
 
 import java.io.IOException;
-import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/galeri")
@@ -20,9 +18,7 @@ import java.util.UUID;
 public class GaleriController {
 
     private final EtkinlikFotografiRepository galeriRepository;
-
-    @Value("${app.upload.dir}")
-    private String uploadDir;
+    private final GorselDepolama gorselDepolama;
 
     @GetMapping
     public List<EtkinlikFotografi> fotograflariGetir(@RequestParam(required = false) String kategori) {
@@ -40,24 +36,8 @@ public class GaleriController {
             @RequestParam("tarih") String tarihStr
     ) throws IOException {
 
-        String icerikTuru = dosya.getContentType();
-        if (icerikTuru == null || !icerikTuru.startsWith("image/")) {
-            return ResponseEntity.badRequest().body("Sadece resim dosyaları yüklenebilir.");
-        }
-
-        Path yuklemeKlasoru = Paths.get(uploadDir);
-        if (!Files.exists(yuklemeKlasoru)) {
-            Files.createDirectories(yuklemeKlasoru);
-        }
-
-        String orijinalAd = dosya.getOriginalFilename();
-        String uzanti = (orijinalAd != null && orijinalAd.contains("."))
-                ? orijinalAd.substring(orijinalAd.lastIndexOf("."))
-                : ".jpg";
-        String benzersizAd = UUID.randomUUID() + uzanti;
-
-        Path hedefYol = yuklemeKlasoru.resolve(benzersizAd);
-        Files.copy(dosya.getInputStream(), hedefYol, StandardCopyOption.REPLACE_EXISTING);
+        // Tür dosya içeriğinden doğrulanır, uzantıyı sunucu belirler (bkz. GorselDepolama)
+        String benzersizAd = gorselDepolama.kaydet(dosya, "galeri");
 
         EtkinlikFotografi foto = new EtkinlikFotografi();
         foto.setBaslik(baslik);
@@ -72,11 +52,7 @@ public class GaleriController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> sil(@PathVariable Long id) {
         galeriRepository.findById(id).ifPresent(foto -> {
-            try {
-                Path dosyaYolu = Paths.get(uploadDir).resolve(foto.getDosyaAdi());
-                Files.deleteIfExists(dosyaYolu);
-            } catch (IOException ignored) {
-            }
+            gorselDepolama.sil(foto.getDosyaAdi());
             galeriRepository.deleteById(id);
         });
         return ResponseEntity.noContent().build();
