@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teknoloji ve Gelişim Kulübü</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <img src="/logo.jpg" alt="TGK Logo" class="brand-logo">
+            <div>
+                <h1>Teknoloji ve Gelişim Kulübü</h1>
+                <p>Niğde Ömer Halisdemir Üniversitesi</p>
+            </div>
+        </div>
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="anaMenu" aria-label="Menüyü aç">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-links" id="anaMenu" aria-label="Ana menü">
+            <a href="#hakkimizda">Hakkımızda</a>
+            <a href="#etkinlikler">Etkinlikler</a>
+            <a href="#ekip">Ekibimiz</a>
+            <a href="#is-birlikleri">İş Birlikleri</a>
+            <a href="#galeri">Galeri</a>
+            <a href="#iletisim">İletişim</a>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfvoAMpo1sV--ZZR5QCCbgPcvdP_Tn4sg3Yl0vnQOXOKRERAw/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" class="btn-uye">Üye Ol</a>
+            <a href="/admin-giris.html" class="nav-btn">Admin Girişi</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hakkimizda">
+            <div class="hakkimizda-kutu">
+                <h2>Hakkımızda</h2>
+                <p class="hakkimizda-ozet">
+                    Niğde Ömer Halisdemir Üniversitesi bünyesinde faaliyet gösteren <strong>Teknoloji ve Gelişim Kulübü</strong>;
+                    öğrencileri güncel teknolojilerle buluşturan, disiplinler arası proje üretimini teşvik eden ve akademik
+                    gelişimi uygulamalı çalışmalarla destekleyen bir öğrenci topluluğudur.
+                </p>
+                <div class="odak-grid">
+                    <div class="odak-kart">
+                        <h3>Yarışma &amp; Proje Takımları</h3>
+                        <p>Ulusal ve uluslararası teknoloji yarışmalarına hazırlanan proje ekiplerine teknik ve organizasyonel destek sağlıyoruz.</p>
+                    </div>
+                    <div class="odak-kart">
+                        <h3>Atölye &amp; Makale Çalışmaları</h3>
+                        <p>Düzenli teknik atölyeler, makale inceleme oturumları ve yabancı dil pratikleriyle sürekli öğrenme kültürü oluşturuyoruz.</p>
+                    </div>
+                    <div class="odak-kart">
+                        <h3>Kariyer &amp; Sektör Buluşmaları</h3>
+                        <p>Sektör profesyonelleriyle söyleşiler, kariyer günleri ve topluluk etkinlikleriyle mezuniyet sonrası hayata köprü kuruyoruz.</p>
+                    </div>
+                </div>
+
+                <div class="danisman-satir">
+                    <div class="danisman-bilgi">
+                        <span>Akademik Danışman:</span> Dr. Öğrt. Üyesi Ahmet Can DENİZ
+                    </div>
+                    <div class="cta-grup">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfvoAMpo1sV--ZZR5QCCbgPcvdP_Tn4sg3Yl0vnQOXOKRERAw/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" class="btn-uye">Kulübe Üye Ol</a>
+                        <a href="https://www.instagram.com/teknolojivegelisimkulubu" target="_blank" rel="noopener noreferrer" class="btn-insta">@teknolojivegelisimkulubu</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="etkinlikler">
+            <h2>Yaklaşan Etkinlikler ve Duyurular</h2>
+            <div id="etkinlikListesi" class="kart-grid"></div>
+        </section>
+
+        <section id="ekip">
+            <h2>Yönetim Kurulu &amp; Ekibimiz</h2>
+            <div id="ekipListesi" class="kart-grid"></div>
+        </section>
+
+        <section id="is-birlikleri">
+            <h2>İş Birliklerimiz</h2>
+            <div id="isBirligiListesi" class="kart-grid"></div>
+        </section>
+
+        <section id="galeri">
+            <h2>Etkinlik Galerisi</h2>
+            <div id="galeriFiltreler" class="filtre-bar"></div>
+            <div id="galeriListesi" class="kart-grid"></div>
+        </section>
+
+        <section id="iletisim">
+            <h2>İletişim &amp; İş Birliği Talebi</h2>
+            <form id="iletisimForm">
+                <input type="text" id="iletisimAd" maxlength="255" placeholder="Adınız Soyadınız / Kurum Adı" required>
+                <input type="email" id="iletisimEmail" maxlength="255" placeholder="E-posta Adresiniz" required>
+                <select id="iletisimKonu">
+                    <option value="İş Birliği / Sponsorluk">İş Birliği / Sponsorluk</option>
+                    <option value="Etkinlik / Konuşmacı Teklifi">Etkinlik / Konuşmacı Teklifi</option>
+                    <option value="Genel Soru / Öneri">Genel Soru / Öneri</option>
+                </select>
+                <textarea id="iletisimMesaj" maxlength="2000" rows="4" placeholder="Mesajınız..." required></textarea>
+                <button type="submit">Mesajı Gönder</button>
+                <p id="iletisimDurum" style="color: #10b981; font-weight: 600; display: none;"></p>
+            </form>
+        </section>
+    </main>
+
+    <div id="lightbox" class="lightbox" onclick="lightboxKapat(event)">
+        <button class="lightbox-kapat" onclick="lightboxKapat()">&times;</button>
+        <img id="lightboxResim" src="" alt="">
+        <div class="lightbox-bilgi">
+            <h3 id="lightboxBaslik"></h3>
+            <small id="lightboxMeta"></small>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="https://www.instagram.com/teknolojivegelisimkulubu" target="_blank" rel="noopener noreferrer">Instagram: @teknolojivegelisimkulubu</a>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfvoAMpo1sV--ZZR5QCCbgPcvdP_Tn4sg3Yl0vnQOXOKRERAw/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">Üyelik Başvuru Formu</a>
+        </div>
+        <p>Teknoloji ve Gelişim Kulübü • Niğde Ömer Halisdemir Üniversitesi</p>
+    </footer>
+
+    <script src="csrf.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
