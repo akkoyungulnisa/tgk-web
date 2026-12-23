@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Girişi - TGK</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main style="max-width: 420px; margin-top: 5rem;">
+        <h2 style="text-align: center;">Yönetici Girişi</h2>
+        <p id="hata" style="color: #f87171; text-align: center; display: none;">Kullanıcı adı veya şifre hatalı.</p>
+        <form action="/api/auth/login" method="POST">
+            <input type="text" name="username" placeholder="Kullanıcı Adı" required>
+            <input type="password" name="password" placeholder="Şifre" required>
+            <button type="submit">Giriş Yap</button>
+        </form>
+        <p style="text-align: center;">
+            <a href="/index.html" style="color: #38bdf8; text-decoration: none;">← Ana Sayfaya Dön</a>
+        </p>
+    </main>
+
+    <script>
+        if (window.location.search.includes("hata=true")) {
+            document.getElementById("hata").style.display = "block";
+        }
+    </script>
+</body>
+</html>

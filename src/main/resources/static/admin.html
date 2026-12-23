@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - TGK</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-admin="true">
+    <header>
+        <div class="brand">
+            <img src="/logo.jpg" alt="TGK Logo" class="brand-logo">
+            <div>
+                <h1>TGK Yönetim Paneli</h1>
+                <p>Mesajlar, Etkinlikler, Ekip, İş Birlikleri ve Galeri</p>
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="/index.html" class="nav-btn" style="background:#334155;">Siteyi Gör</a>
+            <form action="/api/auth/logout" method="POST" style="margin:0; padding:0; border:none; background:none;">
+                <button type="submit" class="nav-btn" style="background:#dc2626;">Çıkış Yap</button>
+            </form>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <h2>Gelen İletişim &amp; İş Birliği Mesajları</h2>
+            <div id="mesajListesi" class="kart-grid"></div>
+        </section>
+
+        <section>
+            <h2>Yeni Etkinlik / Duyuru Ekle</h2>
+            <form id="etkinlikForm">
+                <input type="text" id="etkinlikBaslik" placeholder="Başlık (Örn: Makale Atölyesi #1)" required>
+                <select id="etkinlikTur">
+                    <option value="Etkinlik">Etkinlik</option>
+                    <option value="Duyuru">Duyuru</option>
+                </select>
+                <input type="date" id="etkinlikTarih" required>
+                <input type="text" id="etkinlikSaat" placeholder="Saat (Örn: 14:00 - Opsiyonel)">
+                <input type="text" id="etkinlikKonum" placeholder="Konum / Platform (Örn: Mühendislik Fak. veya YouTube)">
+                <textarea id="etkinlikAciklama" placeholder="Kısa Açıklama"></textarea>
+                <input type="url" id="etkinlikLink" placeholder="Başvuru / Yayın Linki (Opsiyonel, https://...)">
+                <button type="submit">Etkinlik / Duyuru Ekle</button>
+            </form>
+            <div id="etkinlikListesi" class="kart-grid"></div>
+        </section>
+
+        <section>
+            <h2>Yönetim Kurulu / Ekip Üyesi Ekle</h2>
+            <form id="ekipForm">
+                <input type="text" id="ekipAdSoyad" placeholder="Ad Soyad" required>
+                <input type="text" id="ekipGorev" placeholder="Görev (Örn: Kulüp Başkanı, Başkan Yardımcısı, Komite Lideri)" required>
+                <input type="text" id="ekipBolum" placeholder="Bölüm / Sınıf (Opsiyonel, Örn: Bilgisayar Mühendisliği)">
+                <input type="url" id="ekipSosyal" placeholder="LinkedIn / GitHub Linki (Opsiyonel, https://...)">
+                <input type="file" id="ekipDosya" accept="image/*">
+                <button type="submit">Üye Ekle</button>
+            </form>
+            <div id="ekipListesi" class="kart-grid"></div>
+        </section>
+
+        <section>
+            <h2>Yeni İş Birliği Ekle</h2>
+            <form id="isBirligiForm">
+                <input type="text" id="kurumAdi" placeholder="Kurum Adı" required>
+                <input type="text" id="tur" placeholder="Tür (Sponsorluk, Eğitim, Topluluk...)">
+                <textarea id="aciklama" placeholder="Açıklama"></textarea>
+                <input type="file" id="isBirligiDosya" accept="image/*">
+                <button type="submit">İş Birliği Ekle</button>
+            </form>
+            <div id="isBirligiListesi" class="kart-grid"></div>
+        </section>
+
+        <section>
+            <h2>Etkinlik Fotoğrafı Yükle</h2>
+            <form id="galeriForm">
+                <input type="text" id="baslik" placeholder="Fotoğraf Başlığı" required>
+                <input type="text" id="kategori" placeholder="Kategori (Atölye, Yarışma, Tanışma...)" required>
+                <input type="date" id="tarih" required>
+                <input type="file" id="dosya" accept="image/*" required>
+                <button type="submit">Fotoğrafı Yükle</button>
+            </form>
+            <div id="galeriListesi" class="kart-grid"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,456 @@
+html {
+    scroll-behavior: smooth;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: #0b1120;
+    color: #e2e8f0;
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem 2rem;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-bottom: 1px solid #1e3a5f;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brand-logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #94a3b8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+header h1 {
+    color: #38bdf8;
+    font-size: 1.5rem;
+}
+
+header p {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.nav-links a:not(.nav-btn) {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.nav-links a:not(.nav-btn):hover {
+    color: #38bdf8;
+}
+
+.nav-btn {
+    background: #0284c7;
+    color: #fff;
+    padding: 0.55rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+}
+
+.nav-btn:hover { background: #0369a1; }
+.btn-sil { background: #dc2626; margin-top: 0.75rem; width: 100%; }
+.btn-sil:hover { background: #b91c1c; }
+
+main {
+    max-width: 1100px;
+    margin: 2.5rem auto;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+}
+
+section {
+    scroll-margin-top: 100px;
+}
+
+h2 {
+    color: #38bdf8;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.hakkimizda-kutu {
+    background: linear-gradient(145deg, #111c33, #1e293b);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.hakkimizda-ozet {
+    color: #cbd5e1;
+    font-size: 1.05rem;
+    margin-bottom: 1.75rem;
+    max-width: 850px;
+}
+
+.odak-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.odak-kart {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid #334155;
+    border-left: 3px solid #38bdf8;
+    border-radius: 10px;
+    padding: 1.15rem;
+}
+
+.odak-kart h3 {
+    color: #f8fafc;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+}
+
+.odak-kart p {
+    color: #94a3b8;
+    font-size: 0.92rem;
+}
+
+form {
+    display: grid;
+    gap: 0.75rem;
+    background: #1e293b;
+    padding: 1.25rem;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    margin-bottom: 1.5rem;
+}
+
+input, textarea, button {
+    padding: 0.7rem;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+button {
+    background: #0284c7;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover { background: #0369a1; }
+
+.kart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.kart {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.kart small {
+    color: #38bdf8;
+    display: block;
+    margin-bottom: 0.4rem;
+}
+
+.kart img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 0.6rem;
+}
+
+.danisman-satir {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #334155;
+}
+
+.danisman-bilgi {
+    color: #cbd5e1;
+    font-size: 0.98rem;
+}
+
+.danisman-bilgi span {
+    color: #38bdf8;
+    font-weight: 600;
+}
+
+.cta-grup {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.btn-uye {
+    background: #10b981;
+    color: #fff;
+    padding: 0.6rem 1.15rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.2s;
+}
+
+.btn-uye:hover {
+    background: #059669;
+}
+
+.btn-insta {
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    color: #fff;
+    padding: 0.6rem 1.15rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: opacity 0.2s;
+}
+
+.btn-insta:hover {
+    opacity: 0.9;
+}
+
+footer {
+    margin-top: 4rem;
+    padding: 2rem;
+    background: #0f172a;
+    border-top: 1px solid #1e3a5f;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+}
+
+.footer-links a {
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+
+select {
+    padding: 0.7rem;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.etiket {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+}
+
+.etiket-etkinlik { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+.etiket-duyuru { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+
+.etkinlik-meta {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+}
+
+.btn-basvur {
+    display: inline-block;
+    margin-top: 0.75rem;
+    background: #0284c7;
+    color: #fff;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-basvur:hover { background: #0369a1; }
+
+.ekip-kart {
+    text-align: center;
+    padding: 1.5rem 1rem;
+}
+
+.ekip-kart img.ekip-foto {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #38bdf8;
+    margin: 0 auto 0.85rem;
+    display: block;
+}
+
+.ekip-bolum {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
+
+.ekip-link {
+    display: inline-block;
+    margin-top: 0.7rem;
+    color: #38bdf8;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.ekip-link:hover {
+    text-decoration: underline;
+}
+
+.filtre-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.filtre-btn {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filtre-btn:hover,
+.filtre-btn.aktif {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0284c7;
+}
+
+.galeri-resim {
+    cursor: zoom-in;
+    transition: transform 0.2s;
+}
+
+.galeri-resim:hover {
+    transform: scale(1.02);
+}
+
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.9);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 1.5rem;
+}
+
+.lightbox.acik {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 92vw;
+    max-height: 78vh;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox-bilgi {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.lightbox-bilgi h3 {
+    color: #f8fafc;
+    font-size: 1.15rem;
+}
+
+.lightbox-bilgi small {
+    color: #38bdf8;
+}
+
+.lightbox-kapat {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.75rem;
+    background: none;
+    border: none;
+    color: #f8fafc;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.kart img.isbirligi-logo {
+    width: 100%;
+    height: 110px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.85rem;
+}
