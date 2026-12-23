@@ -1,6 +1,34 @@
 const isAdmin = document.body.dataset.admin === "true";
 let aktifKategori = "Tümü";
 
+// ---------- XSS koruması ----------
+// API'den gelen her metin HTML'e eklenmeden önce kaçırılır (ör. iletişim formundan gelen mesajlar).
+function esc(deger) {
+    return String(deger ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+// href/src için yalnızca http(s) ve site içi yollara izin verir; "javascript:" vb. engellenir.
+function guvenliUrl(deger) {
+    const metin = String(deger ?? "").trim();
+    if (!metin) return "";
+    try {
+        const url = new URL(metin, window.location.origin);
+        if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+    } catch (_) { /* geçersiz URL */ }
+    return "";
+}
+
+// Sil butonlarına yalnızca sayısal id yazılır
+function guvenliId(deger) {
+    const id = Number(deger);
+    return Number.isSafeInteger(id) ? id : 0;
+}
+
 async function mesajlariYukle() {
     const alan = document.getElementById("mesajListesi");
     if (!alan || !isAdmin) return;
@@ -14,14 +42,14 @@ async function mesajlariYukle() {
     }
 
     alan.innerHTML = liste.map(m => {
-        const tarih = m.gonderimTarihi ? m.gonderimTarihi.replace("T", " ").slice(0, 16) : "";
+        const tarih = m.gonderimTarihi ? String(m.gonderimTarihi).replace("T", " ").slice(0, 16) : "";
         return `
             <div class="kart">
-                <span class="etiket etiket-etkinlik">${m.konu || "İletişim"}</span>
-                <h3>${m.adSoyad}</h3>
-                <div class="etkinlik-meta">${m.email} • ${tarih}</div>
-                <p>${m.mesaj}</p>
-                <button class="nav-btn btn-sil" onclick="mesajSil(${m.id})">Mesajı Sil</button>
+                <span class="etiket etiket-etkinlik">${esc(m.konu || "İletişim")}</span>
+                <h3>${esc(m.adSoyad)}</h3>
+                <div class="etkinlik-meta">${esc(m.email)} • ${esc(tarih)}</div>
+                <p>${esc(m.mesaj)}</p>
+                <button class="nav-btn btn-sil" onclick="mesajSil(${guvenliId(m.id)})">Mesajı Sil</button>
             </div>
         `;
     }).join("");
@@ -42,19 +70,20 @@ async function etkinlikleriYukle() {
     alan.innerHTML = liste.map(e => {
         const turSinif = e.tur === "Duyuru" ? "etiket-duyuru" : "etiket-etkinlik";
         const meta = [e.tarih, e.saat, e.konum].filter(Boolean).join(" • ");
-        const linkBtn = e.basvuruLinki
-            ? `<a href="${e.basvuruLinki}" target="_blank" rel="noopener noreferrer" class="btn-basvur">Detay / Başvuru</a>`
+        const basvuruUrl = guvenliUrl(e.basvuruLinki);
+        const linkBtn = basvuruUrl
+            ? `<a href="${esc(basvuruUrl)}" target="_blank" rel="noopener noreferrer" class="btn-basvur">Detay / Başvuru</a>`
             : "";
         const silBtn = isAdmin
-            ? `<button class="nav-btn btn-sil" onclick="etkinlikSil(${e.id})">Sil</button>`
+            ? `<button class="nav-btn btn-sil" onclick="etkinlikSil(${guvenliId(e.id)})">Sil</button>`
             : "";
 
         return `
             <div class="kart">
-                <span class="etiket ${turSinif}">${e.tur || "Etkinlik"}</span>
-                <h3>${e.baslik}</h3>
-                <div class="etkinlik-meta">${meta}</div>
-                <p>${e.aciklama || ""}</p>
+                <span class="etiket ${turSinif}">${esc(e.tur || "Etkinlik")}</span>
+                <h3>${esc(e.baslik)}</h3>
+                <div class="etkinlik-meta">${esc(meta)}</div>
+                <p>${esc(e.aciklama)}</p>
                 ${linkBtn}
                 ${silBtn}
             </div>
@@ -75,20 +104,21 @@ async function ekibiYukle() {
     }
 
     alan.innerHTML = liste.map(u => {
-        const foto = u.fotoUrl || "/logo.jpg";
-        const bolumHtml = u.bolum ? `<p class="ekip-bolum">${u.bolum}</p>` : "";
-        const linkHtml = u.sosyalLink
-            ? `<a href="${u.sosyalLink}" target="_blank" rel="noopener noreferrer" class="ekip-link">Profili Gör →</a>`
+        const foto = guvenliUrl(u.fotoUrl) || "/logo.jpg";
+        const bolumHtml = u.bolum ? `<p class="ekip-bolum">${esc(u.bolum)}</p>` : "";
+        const sosyalUrl = guvenliUrl(u.sosyalLink);
+        const linkHtml = sosyalUrl
+            ? `<a href="${esc(sosyalUrl)}" target="_blank" rel="noopener noreferrer" class="ekip-link">Profili Gör →</a>`
             : "";
         const silBtn = isAdmin
-            ? `<button class="nav-btn btn-sil" onclick="ekipSil(${u.id})">Sil</button>`
+            ? `<button class="nav-btn btn-sil" onclick="ekipSil(${guvenliId(u.id)})">Sil</button>`
             : "";
 
         return `
             <div class="kart ekip-kart">
-                <img src="${foto}" alt="${u.adSoyad}" class="ekip-foto">
-                <small>${u.gorev}</small>
-                <h3>${u.adSoyad}</h3>
+                <img src="${esc(foto)}" alt="${esc(u.adSoyad)}" class="ekip-foto">
+                <small>${esc(u.gorev)}</small>
+                <h3>${esc(u.adSoyad)}</h3>
                 ${bolumHtml}
                 ${linkHtml}
                 ${silBtn}
@@ -109,15 +139,18 @@ async function isBirlikleriniYukle() {
         return;
     }
 
-    alan.innerHTML = liste.map(item => `
+    alan.innerHTML = liste.map(item => {
+        const logo = guvenliUrl(item.logoUrl);
+        return `
         <div class="kart">
-            ${item.logoUrl ? `<img src="${item.logoUrl}" alt="${item.kurumAdi}" class="isbirligi-logo">` : ""}
-            <small>${item.tur || "İş Birliği"}</small>
-            <h3>${item.kurumAdi}</h3>
-            <p>${item.aciklama || ""}</p>
-            ${isAdmin ? `<button class="nav-btn btn-sil" onclick="isBirligiSil(${item.id})">Sil</button>` : ""}
+            ${logo ? `<img src="${esc(logo)}" alt="${esc(item.kurumAdi)}" class="isbirligi-logo">` : ""}
+            <small>${esc(item.tur || "İş Birliği")}</small>
+            <h3>${esc(item.kurumAdi)}</h3>
+            <p>${esc(item.aciklama)}</p>
+            ${isAdmin ? `<button class="nav-btn btn-sil" onclick="isBirligiSil(${guvenliId(item.id)})">Sil</button>` : ""}
         </div>
-    `).join("");
+    `;
+    }).join("");
 }
 
 async function galeriyiYukle(kategori = "Tümü") {
@@ -141,17 +174,17 @@ async function galeriyiYukle(kategori = "Tümü") {
         return;
     }
 
+    // Lightbox verisi onclick metnine değil data-* özniteliklerine yazılır; tıklama aşağıda dinlenir.
     alan.innerHTML = liste.map(foto => {
         const meta = `${foto.kategori || ""} • ${foto.tarih || ""}`;
-        const guvenliBaslik = (foto.baslik || "").replace(/'/g, "\\'");
-        const guvenliMeta = meta.replace(/'/g, "\\'");
+        const resim = guvenliUrl(foto.resimUrl);
         return `
             <div class="kart">
-                <img src="${foto.resimUrl}" alt="${foto.baslik}" class="galeri-resim"
-                     onclick="lightboxAc('${foto.resimUrl}', '${guvenliBaslik}', '${guvenliMeta}')">
-                <h3>${foto.baslik}</h3>
-                <small>${meta}</small>
-                ${isAdmin ? `<button class="nav-btn btn-sil" onclick="fotoSil(${foto.id})">Sil</button>` : ""}
+                <img src="${esc(resim)}" alt="${esc(foto.baslik)}" class="galeri-resim"
+                     data-url="${esc(resim)}" data-baslik="${esc(foto.baslik)}" data-meta="${esc(meta)}">
+                <h3>${esc(foto.baslik)}</h3>
+                <small>${esc(meta)}</small>
+                ${isAdmin ? `<button class="nav-btn btn-sil" onclick="fotoSil(${guvenliId(foto.id)})">Sil</button>` : ""}
             </div>
         `;
     }).join("");
@@ -168,9 +201,8 @@ function filtreButonlariniOlustur(tumFotolar) {
     }
 
     filtreAlani.innerHTML = kategoriler.map(kat => `
-        <button class="filtre-btn ${kat === aktifKategori ? "aktif" : ""}"
-                onclick="kategoriSec('${kat.replace(/'/g, "\\'")}', this)">
-            ${kat}
+        <button type="button" class="filtre-btn ${kat === aktifKategori ? "aktif" : ""}" data-kategori="${esc(kat)}">
+            ${esc(kat)}
         </button>
     `).join("");
 }
@@ -181,10 +213,25 @@ function kategoriSec(kategori, buton) {
     galeriyiYukle(kategori);
 }
 
+// Galeri resmi ve filtre butonları için olay dinleyicisi (dataset değerleri tarayıcı tarafından çözülür)
+document.addEventListener("click", (e) => {
+    const filtre = e.target.closest(".filtre-btn[data-kategori]");
+    if (filtre) {
+        kategoriSec(filtre.dataset.kategori, filtre);
+        return;
+    }
+    const resim = e.target.closest(".galeri-resim[data-url]");
+    if (resim) {
+        lightboxAc(resim.dataset.url, resim.dataset.baslik, resim.dataset.meta);
+    }
+});
+
 function lightboxAc(url, baslik, meta) {
     const box = document.getElementById("lightbox");
     if (!box) return;
-    document.getElementById("lightboxResim").src = url;
+    const guvenli = guvenliUrl(url);
+    if (!guvenli) return;
+    document.getElementById("lightboxResim").src = guvenli;
     document.getElementById("lightboxBaslik").textContent = baslik;
     document.getElementById("lightboxMeta").textContent = meta;
     box.classList.add("acik");
