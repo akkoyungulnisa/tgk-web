@@ -54,6 +54,8 @@ public class SecurityConfig {
                         "/style.css", "/app.js", "/csrf.js", "/logo.jpg", "/favicon.ico",
                         "/uploads/**").permitAll()
                 .requestMatchers("/error").permitAll()
+                // Sağlık kontrolü (Render, Docker HEALTHCHECK, ön yüzün /health sayfası)
+                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                 // Herkese açık API
                 .requestMatchers(HttpMethod.GET, "/api/is-birlikleri/**", "/api/galeri/**", "/api/etkinlikler/**", "/api/ekip/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/iletisim").permitAll()
