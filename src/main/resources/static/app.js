@@ -330,6 +330,57 @@ document.getElementById("galeriForm")?.addEventListener("submit", async (e) => {
     galeriyiYukle("Tümü");
 });
 
+// ---------- Mobil menü ve yapışkan başlık yüksekliği ----------
+(function baslikAyarla() {
+    const header = document.querySelector("header");
+    if (!header) return;
+    const toggle = header.querySelector(".menu-toggle");
+    const menu = document.getElementById("anaMenu");
+
+    // Menü kapalıyken başlığın yüksekliğini bölüm atlama boşluğu olarak kullan
+    const yukseklikGuncelle = () => {
+        if (header.classList.contains("menu-acik")) return;
+        document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    };
+
+    if (toggle && menu) {
+        header.classList.add("js-menu");
+
+        const menuyuAyarla = (acik) => {
+            header.classList.toggle("menu-acik", acik);
+            toggle.setAttribute("aria-expanded", String(acik));
+            toggle.setAttribute("aria-label", acik ? "Menüyü kapat" : "Menüyü aç");
+            if (!acik) yukseklikGuncelle();
+        };
+
+        toggle.addEventListener("click", () => menuyuAyarla(!header.classList.contains("menu-acik")));
+
+        // Bir bağlantıya tıklanınca menüyü kapat; kapanış kaydırmadan önce olur, atlama doğru hesaplanır
+        menu.addEventListener("click", (e) => {
+            if (e.target.closest("a")) menuyuAyarla(false);
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && header.classList.contains("menu-acik")) {
+                menuyuAyarla(false);
+                toggle.focus();
+            }
+        });
+
+        // Geniş ekrana geçilince açık menü durumu kalmasın
+        window.matchMedia("(min-width: 1180px)").addEventListener("change", (e) => {
+            if (e.matches) menuyuAyarla(false);
+        });
+    }
+
+    yukseklikGuncelle();
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(yukseklikGuncelle).observe(header);
+    } else {
+        window.addEventListener("resize", yukseklikGuncelle);
+    }
+})();
+
 mesajlariYukle();
 etkinlikleriYukle();
 ekibiYukle();
