@@ -55,8 +55,34 @@ public class SecurityConfig {
         return http.build();
     }
 
+    static final int MIN_SIFRE_UZUNLUGU = 12;
+
+    // Eskiden application.properties içinde varsayılan olarak duran ve depo geçmişinde açıkça görünen şifre
+    private static final String ESKI_VARSAYILAN_SIFRE = "Tgk2026!GucluSifre";
+
+    /**
+     * Yönetici şifresi verilmemişse, çok kısaysa ya da eski açık varsayılan şifreyse
+     * uygulamanın açılmasını engeller.
+     */
+    static void yoneticiSifresiniDogrula(String sifre) {
+        if (sifre == null || sifre.isBlank()) {
+            throw new IllegalStateException(
+                    "Yönetici şifresi tanımlı değil. ADMIN_PASSWORD ortam değişkenini en az "
+                            + MIN_SIFRE_UZUNLUGU + " karakterlik bir şifreyle verin.");
+        }
+        if (sifre.length() < MIN_SIFRE_UZUNLUGU) {
+            throw new IllegalStateException(
+                    "ADMIN_PASSWORD en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı.");
+        }
+        if (sifre.equals(ESKI_VARSAYILAN_SIFRE)) {
+            throw new IllegalStateException(
+                    "ADMIN_PASSWORD eski varsayılan şifreyle aynı. Bu şifre depo geçmişinde açık; yeni bir şifre seçin.");
+        }
+    }
+
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder encoder) {
+        yoneticiSifresiniDogrula(adminPassword);
         UserDetails admin = User.builder()
                 .username(adminUsername)
                 .password(encoder.encode(adminPassword))
