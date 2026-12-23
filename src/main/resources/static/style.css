@@ -557,3 +557,40 @@ select {
         position: static;
     }
 }
+
+/* ---------- Bildirimler (başarı / hata) ---------- */
+.bildirimler {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: min(420px, calc(100vw - 2rem));
+}
+
+.bildirim {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    color: #f8fafc;
+    font-weight: 600;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    border-left: 4px solid transparent;
+    background: #1e293b;
+}
+
+.bildirim-basari { border-left-color: #10b981; }
+.bildirim-hata { border-left-color: #ef4444; background: #3b1219; }
+
+.liste-hata,
+.durum-hata {
+    color: #f87171 !important;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

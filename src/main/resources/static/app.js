@@ -29,12 +29,99 @@ function guvenliId(deger) {
     return Number.isSafeInteger(id) ? id : 0;
 }
 
+// ---------- API istekleri ----------
+// Tüm istekler buradan geçer: HTTP sonucu kontrol edilir, hata anlaşılır bir mesajla fırlatılır.
+class ApiHatasi extends Error {}
+
+async function api(url, secenekler = {}) {
+    const yontem = (secenekler.method || "GET").toUpperCase();
+    const ayar = { ...secenekler };
+    if (yontem !== "GET") {
+        ayar.headers = csrfBasliklari(secenekler.headers || {});
+    }
+
+    let yanit;
+    try {
+        yanit = await fetch(url, ayar);
+    } catch (_) {
+        throw new ApiHatasi("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    }
+
+    // Oturum düşmüşse Spring Security isteği giriş sayfasına yönlendirir; fetch bunu 200 olarak görür.
+    if (yanit.redirected && new URL(yanit.url).pathname === "/admin-giris.html") {
+        throw new ApiHatasi("Oturumunuz sona ermiş. Sayfayı yenileyip tekrar giriş yapın.");
+    }
+    if (!yanit.ok) {
+        throw new ApiHatasi(await hataMesaji(yanit));
+    }
+    if (yanit.status === 204) return null;
+    const icerikTuru = yanit.headers.get("Content-Type") || "";
+    return icerikTuru.includes("application/json") ? yanit.json() : yanit.text();
+}
+
+async function hataMesaji(yanit) {
+    let metin = "";
+    try {
+        metin = (await yanit.text()).trim();
+    } catch (_) { /* gövde okunamadı */ }
+    // Sunucunun düz metin açıklaması varsa (ör. "Desteklenmeyen dosya...") onu göster
+    if (metin && !metin.startsWith("{") && !metin.startsWith("<") && metin.length <= 300) {
+        return metin;
+    }
+    switch (yanit.status) {
+        case 400: return "Gönderilen bilgiler geçersiz. Alanları kontrol edip tekrar deneyin.";
+        case 401:
+        case 403: return "Bu işlem için yetkiniz yok veya oturumunuz sona ermiş. Sayfayı yenileyip tekrar deneyin.";
+        case 404: return "Kayıt bulunamadı. Sayfayı yenileyip tekrar deneyin.";
+        case 413: return "Dosya çok büyük.";
+        default: return `Sunucu hatası (${yanit.status}). Lütfen daha sonra tekrar deneyin.`;
+    }
+}
+
+// ---------- Kullanıcı bildirimleri ----------
+function bildir(mesaj, tur = "basari") {
+    let kutu = document.getElementById("bildirimler");
+    if (!kutu) {
+        kutu = document.createElement("div");
+        kutu.id = "bildirimler";
+        kutu.className = "bildirimler";
+        document.body.appendChild(kutu);
+    }
+    const bildirim = document.createElement("div");
+    bildirim.className = `bildirim bildirim-${tur}`;
+    bildirim.setAttribute("role", tur === "hata" ? "alert" : "status");
+    bildirim.textContent = mesaj;
+    bildirim.title = "Kapatmak için tıklayın";
+    bildirim.addEventListener("click", () => bildirim.remove());
+    kutu.appendChild(bildirim);
+    setTimeout(() => bildirim.remove(), tur === "hata" ? 8000 : 4000);
+}
+
+// Liste yüklenemezse alanda hata gösterilir (metin textContent ile yazılır)
+function listeHatasi(alan, hata) {
+    const p = document.createElement("p");
+    p.className = "liste-hata";
+    p.textContent = `Liste yüklenemedi: ${hata.message}`;
+    alan.replaceChildren(p);
+}
+
+async function listeGetir(alan, url) {
+    try {
+        const liste = await api(url);
+        if (!Array.isArray(liste)) throw new ApiHatasi("Sunucudan beklenmeyen yanıt geldi.");
+        return liste;
+    } catch (hata) {
+        listeHatasi(alan, hata);
+        return null;
+    }
+}
+
 async function mesajlariYukle() {
     const alan = document.getElementById("mesajListesi");
     if (!alan || !isAdmin) return;
 
-    const yanit = await fetch("/api/iletisim");
-    const liste = await yanit.json();
+    const liste = await listeGetir(alan, "/api/iletisim");
+    if (!liste) return;
 
     if (liste.length === 0) {
         alan.innerHTML = "<p style='color:#94a3b8;'>Henüz gelen mesaj yok.</p>";
@@ -59,8 +146,8 @@ async function etkinlikleriYukle() {
     const alan = document.getElementById("etkinlikListesi");
     if (!alan) return;
 
-    const yanit = await fetch("/api/etkinlikler");
-    const liste = await yanit.json();
+    const liste = await listeGetir(alan, "/api/etkinlikler");
+    if (!liste) return;
 
     if (liste.length === 0) {
         alan.innerHTML = "<p style='color:#94a3b8;'>Henüz yaklaşan etkinlik veya duyuru eklenmemiş.</p>";
@@ -95,8 +182,8 @@ async function ekibiYukle() {
     const alan = document.getElementById("ekipListesi");
     if (!alan) return;
 
-    const yanit = await fetch("/api/ekip");
-    const liste = await yanit.json();
+    const liste = await listeGetir(alan, "/api/ekip");
+    if (!liste) return;
 
     if (liste.length === 0) {
         alan.innerHTML = "<p style='color:#94a3b8;'>Henüz ekip üyesi eklenmemiş.</p>";
@@ -131,8 +218,8 @@ async function isBirlikleriniYukle() {
     const alan = document.getElementById("isBirligiListesi");
     if (!alan) return;
 
-    const yanit = await fetch("/api/is-birlikleri");
-    const liste = await yanit.json();
+    const liste = await listeGetir(alan, "/api/is-birlikleri");
+    if (!liste) return;
 
     if (liste.length === 0) {
         alan.innerHTML = "<p style='color:#94a3b8;'>Henüz iş birliği eklenmemiş.</p>";
@@ -162,8 +249,8 @@ async function galeriyiYukle(kategori = "Tümü") {
         ? "/api/galeri"
         : `/api/galeri?kategori=${encodeURIComponent(kategori)}`;
 
-    const yanit = await fetch(url);
-    const liste = await yanit.json();
+    const liste = await listeGetir(alan, url);
+    if (!liste) return;
 
     if (kategori === "Tümü") {
         filtreButonlariniOlustur(liste);
@@ -249,58 +336,93 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") lightboxKapat();
 });
 
-async function mesajSil(id) {
-    if (!confirm("Bu mesaj silinsin mi?")) return;
-    await fetch(`/api/iletisim/${id}`, { method: "DELETE", headers: csrfBasliklari() });
-    mesajlariYukle();
+// ---------- Silme ----------
+async function kayitSil(url, onayMetni, basariMetni, yenile) {
+    if (!confirm(onayMetni)) return;
+    try {
+        await api(url, { method: "DELETE" });
+        bildir(basariMetni);
+    } catch (hata) {
+        bildir(hata.message, "hata");
+    }
+    yenile();
 }
 
-async function etkinlikSil(id) {
-    if (!confirm("Bu etkinlik/duyuru silinsin mi?")) return;
-    await fetch(`/api/etkinlikler/${id}`, { method: "DELETE", headers: csrfBasliklari() });
-    etkinlikleriYukle();
+function mesajSil(id) {
+    kayitSil(`/api/iletisim/${guvenliId(id)}`, "Bu mesaj silinsin mi?", "Mesaj silindi.", mesajlariYukle);
 }
 
-async function ekipSil(id) {
-    if (!confirm("Bu ekip üyesi silinsin mi?")) return;
-    await fetch(`/api/ekip/${id}`, { method: "DELETE", headers: csrfBasliklari() });
-    ekibiYukle();
+function etkinlikSil(id) {
+    kayitSil(`/api/etkinlikler/${guvenliId(id)}`, "Bu etkinlik/duyuru silinsin mi?", "Etkinlik/duyuru silindi.", etkinlikleriYukle);
 }
 
-async function isBirligiSil(id) {
-    if (!confirm("Bu iş birliği silinsin mi?")) return;
-    await fetch(`/api/is-birlikleri/${id}`, { method: "DELETE", headers: csrfBasliklari() });
-    isBirlikleriniYukle();
+function ekipSil(id) {
+    kayitSil(`/api/ekip/${guvenliId(id)}`, "Bu ekip üyesi silinsin mi?", "Ekip üyesi silindi.", ekibiYukle);
 }
 
-async function fotoSil(id) {
-    if (!confirm("Bu fotoğraf silinsin mi?")) return;
-    await fetch(`/api/galeri/${id}`, { method: "DELETE", headers: csrfBasliklari() });
-    galeriyiYukle("Tümü");
+function isBirligiSil(id) {
+    kayitSil(`/api/is-birlikleri/${guvenliId(id)}`, "Bu iş birliği silinsin mi?", "İş birliği silindi.", isBirlikleriniYukle);
+}
+
+function fotoSil(id) {
+    kayitSil(`/api/galeri/${guvenliId(id)}`, "Bu fotoğraf silinsin mi?", "Fotoğraf silindi.", () => galeriyiYukle("Tümü"));
+}
+
+// ---------- Form gönderimi ----------
+// Başarıda form temizlenir ve liste yenilenir; hatada girilen bilgiler korunur ve hata gösterilir.
+// İstek sürerken gönder butonu kilitlenir (çift gönderim olmasın).
+async function formuGonder(form, istek, basariMetni, yenile) {
+    const buton = form.querySelector("button[type=submit], button:not([type])");
+    if (buton) buton.disabled = true;
+    try {
+        await istek();
+        form.reset();
+        bildir(basariMetni);
+        if (yenile) yenile();
+    } catch (hata) {
+        bildir(hata.message, "hata");
+    } finally {
+        if (buton) buton.disabled = false;
+    }
+}
+
+function jsonGonder(url, veri) {
+    return api(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(veri)
+    });
 }
 
 document.getElementById("iletisimForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const form = e.target;
+    const durum = document.getElementById("iletisimDurum");
+    const buton = form.querySelector("button");
     const veri = {
         adSoyad: document.getElementById("iletisimAd").value,
         email: document.getElementById("iletisimEmail").value,
         konu: document.getElementById("iletisimKonu").value,
         mesaj: document.getElementById("iletisimMesaj").value
     };
-    const yanit = await fetch("/api/iletisim", {
-        method: "POST",
-        headers: csrfBasliklari({ "Content-Type": "application/json" }),
-        body: JSON.stringify(veri)
-    });
-    if (yanit.ok) {
-        e.target.reset();
-        const durum = document.getElementById("iletisimDurum");
+    if (buton) buton.disabled = true;
+    try {
+        await jsonGonder("/api/iletisim", veri);
+        form.reset();
         durum.textContent = "Mesajınız iletildi! En kısa sürede dönüş yapılacaktır.";
+        durum.classList.remove("durum-hata");
+    } catch (hata) {
+        // Ziyaretçinin yazdığı mesaj silinmez
+        durum.textContent = `Mesajınız gönderilemedi: ${hata.message}`;
+        durum.classList.add("durum-hata");
+    } finally {
         durum.style.display = "block";
+        durum.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (buton) buton.disabled = false;
     }
 });
 
-document.getElementById("etkinlikForm")?.addEventListener("submit", async (e) => {
+document.getElementById("etkinlikForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const veri = {
         baslik: document.getElementById("etkinlikBaslik").value,
@@ -311,16 +433,10 @@ document.getElementById("etkinlikForm")?.addEventListener("submit", async (e) =>
         aciklama: document.getElementById("etkinlikAciklama").value,
         basvuruLinki: document.getElementById("etkinlikLink").value
     };
-    await fetch("/api/etkinlikler", {
-        method: "POST",
-        headers: csrfBasliklari({ "Content-Type": "application/json" }),
-        body: JSON.stringify(veri)
-    });
-    e.target.reset();
-    etkinlikleriYukle();
+    formuGonder(e.target, () => jsonGonder("/api/etkinlikler", veri), "Etkinlik/duyuru eklendi.", etkinlikleriYukle);
 });
 
-document.getElementById("ekipForm")?.addEventListener("submit", async (e) => {
+document.getElementById("ekipForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const formData = new FormData();
     formData.append("adSoyad", document.getElementById("ekipAdSoyad").value);
@@ -333,16 +449,10 @@ document.getElementById("ekipForm")?.addEventListener("submit", async (e) => {
         formData.append("dosya", dosyaInput.files[0]);
     }
 
-    await fetch("/api/ekip", {
-        method: "POST",
-        headers: csrfBasliklari(),
-        body: formData
-    });
-    e.target.reset();
-    ekibiYukle();
+    formuGonder(e.target, () => api("/api/ekip", { method: "POST", body: formData }), "Ekip üyesi eklendi.", ekibiYukle);
 });
 
-document.getElementById("isBirligiForm")?.addEventListener("submit", async (e) => {
+document.getElementById("isBirligiForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const formData = new FormData();
     formData.append("kurumAdi", document.getElementById("kurumAdi").value);
@@ -354,16 +464,10 @@ document.getElementById("isBirligiForm")?.addEventListener("submit", async (e) =
         formData.append("dosya", dosyaInput.files[0]);
     }
 
-    await fetch("/api/is-birlikleri", {
-        method: "POST",
-        headers: csrfBasliklari(),
-        body: formData
-    });
-    e.target.reset();
-    isBirlikleriniYukle();
+    formuGonder(e.target, () => api("/api/is-birlikleri", { method: "POST", body: formData }), "İş birliği eklendi.", isBirlikleriniYukle);
 });
 
-document.getElementById("galeriForm")?.addEventListener("submit", async (e) => {
+document.getElementById("galeriForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const formData = new FormData();
     formData.append("baslik", document.getElementById("baslik").value);
@@ -371,13 +475,7 @@ document.getElementById("galeriForm")?.addEventListener("submit", async (e) => {
     formData.append("tarih", document.getElementById("tarih").value);
     formData.append("dosya", document.getElementById("dosya").files[0]);
 
-    await fetch("/api/galeri/yukle", {
-        method: "POST",
-        headers: csrfBasliklari(),
-        body: formData
-    });
-    e.target.reset();
-    galeriyiYukle("Tümü");
+    formuGonder(e.target, () => api("/api/galeri/yukle", { method: "POST", body: formData }), "Fotoğraf yüklendi.", () => galeriyiYukle("Tümü"));
 });
 
 // ---------- Mobil menü ve yapışkan başlık yüksekliği ----------
