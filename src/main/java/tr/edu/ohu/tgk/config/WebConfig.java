@@ -23,14 +23,14 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${app.upload.dir}")
     private String uploadDir;
 
+    /** İzin verilen kökenler; Next.js ön yüzü (frontend-tgk) de burada olmalı. */
+    @Value("${app.cors.allowed-origins}")
+    private String[] izinliKokenler;
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(
-                        "http://localhost:8080",
-                        "https://teknolojivegelisimkulubu.com",
-                        "https://www.teknolojivegelisimkulubu.com"
-                )
+                .allowedOrigins(izinliKokenler)
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
                 .allowCredentials(true);
     }
