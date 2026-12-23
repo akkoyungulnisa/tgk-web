@@ -43,3 +43,39 @@ Backend tarafında ön yüzün kökeni CORS izin listesinde olmalı
 - `components/Listeler.tsx` — etkinlik, ekip, iş birliği, galeri (lightbox) ve mesaj listeleri
 - `components/CsrfFormu.tsx` — giriş/çıkış için CSRF alanlı klasik form
 - `lib/api.ts` — API istekleri, hata mesajları, CSRF ve güvenli URL yardımcıları
+
+## Sağlık kontrolü
+
+| Adres                         | Ne kontrol eder                                   |
+| ----------------------------- | ------------------------------------------------- |
+| `GET /health`                 | Ön yüz + backend (`/actuator/health`); backend DOWN ise **503** |
+| `GET /health?yalnizca=on`     | Yalnızca ön yüz (Docker HEALTHCHECK bunu kullanır) |
+| Backend: `GET /actuator/health` | Veritabanı ve disk; `{"status":"UP"}` döner     |
+
+## Dağıtım
+
+### Backend — Render (Docker)
+
+Repo kökündeki `Dockerfile` kullanılır. Render ayarları:
+
+- **Health Check Path:** `/actuator/health`
+- **Ortam değişkenleri:**
+  - `ADMIN_PASSWORD` — en az 12 karakter (zorunlu)
+  - `CORS_ALLOWED_ORIGINS` — Vercel adresi dahil, virgülle: `https://<proje>.vercel.app,https://teknolojivegelisimkulubu.com,https://www.teknolojivegelisimkulubu.com`
+  - `PORT` — Render kendisi verir, ayarlamayın
+- **Kalıcı veri:** H2 veritabanı ve yüklenen görseller diskte tutulur. Render'da kalıcı disk yoksa
+  her yeniden dağıtımda **silinir**. Disk eklenirse (ör. `/var/data`):
+  `APP_DATA_DIR=/var/data/db`, `APP_UPLOAD_DIR=/var/data/uploads`.
+
+### Ön yüz — Vercel
+
+- **Root Directory:** `frontend-tgk`
+- **Ortam değişkeni:** `BACKEND_URL=https://<backend>.onrender.com` — rewrite'lar derleme anında
+  sabitlendiği için değiştirince yeniden dağıtım gerekir.
+
+### Ön yüz — Docker (isteğe bağlı)
+
+```bash
+docker build --build-arg BACKEND_URL=https://<backend>.onrender.com -t tgk-frontend .
+docker run -p 3000:3000 -e BACKEND_URL=https://<backend>.onrender.com tgk-frontend
+```
