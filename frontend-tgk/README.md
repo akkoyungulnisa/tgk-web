@@ -56,7 +56,8 @@ Backend tarafında ön yüzün kökeni CORS izin listesinde olmalı
 
 ### Backend — Render (Docker)
 
-Repo kökündeki `Dockerfile` kullanılır. Render ayarları:
+Repo kökündeki `render.yaml` (Blueprint) ve `Dockerfile` kullanılır: Render Dashboard > New > Blueprint.
+Blueprint aşağıdaki ayarları kendisi yapar; `ADMIN_PASSWORD` ve `CORS_ALLOWED_ORIGINS` kurulumda sorulur.
 
 - **Health Check Path:** `/actuator/health`
 - **Ortam değişkenleri:**

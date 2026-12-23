@@ -1,0 +1,48 @@
+# Render Blueprint — Spring Boot backend (Docker).
+# Ön yüz (frontend-tgk) Vercel'de barındırılıyor; burada yalnızca backend tanımlı.
+# Kurulum: Render Dashboard > New > Blueprint > bu repoyu seçin.
+services:
+  - type: web
+    name: tgk-backend
+    runtime: docker
+    plan: free
+    region: frankfurt            # Türkiye'ye en yakın bölge; oluşturulduktan sonra değiştirilemez
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: commit
+    # branch belirtilmedi: Blueprint'in bağlı olduğu dal kullanılır
+
+    # Yalnızca ön yüz değişince backend yeniden derlenmesin
+    buildFilter:
+      ignoredPaths:
+        - frontend-tgk/**
+        - "**/*.md"
+
+    envVars:
+      - key: ADMIN_USERNAME
+        value: admin
+      # En az 12 karakter; Blueprint oluşturulurken Dashboard'da sorulur
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Vercel adresi dahil, virgülle ayrılmış. Ör:
+      # https://<proje>.vercel.app,https://teknolojivegelisimkulubu.com,https://www.teknolojivegelisimkulubu.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      # PORT'u Render kendisi verir; ayarlamayın
+
+    # ---------- Kalıcı veri ----------
+    # H2 veritabanı ve yüklenen görseller diskte tutulur. Ücretsiz planda kalıcı disk yoktur:
+    # her yeniden dağıtımda/yeniden başlatmada veriler SİLİNİR.
+    # Kalıcı olması için ücretli plana geçip aşağıdakileri açın (yukarıdaki plan satırını da değiştirin):
+    #
+    # plan: starter
+    # disk:
+    #   name: tgk-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # ve envVars altına:
+    #   - key: APP_DATA_DIR
+    #     value: /var/data/db
+    #   - key: APP_UPLOAD_DIR
+    #     value: /var/data/uploads
