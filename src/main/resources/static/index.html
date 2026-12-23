@@ -91,14 +91,14 @@
         <section id="iletisim">
             <h2>İletişim &amp; İş Birliği Talebi</h2>
             <form id="iletisimForm">
-                <input type="text" id="iletisimAd" placeholder="Adınız Soyadınız / Kurum Adı" required>
-                <input type="email" id="iletisimEmail" placeholder="E-posta Adresiniz" required>
+                <input type="text" id="iletisimAd" maxlength="255" placeholder="Adınız Soyadınız / Kurum Adı" required>
+                <input type="email" id="iletisimEmail" maxlength="255" placeholder="E-posta Adresiniz" required>
                 <select id="iletisimKonu">
                     <option value="İş Birliği / Sponsorluk">İş Birliği / Sponsorluk</option>
                     <option value="Etkinlik / Konuşmacı Teklifi">Etkinlik / Konuşmacı Teklifi</option>
                     <option value="Genel Soru / Öneri">Genel Soru / Öneri</option>
                 </select>
-                <textarea id="iletisimMesaj" rows="4" placeholder="Mesajınız..." required></textarea>
+                <textarea id="iletisimMesaj" maxlength="2000" rows="4" placeholder="Mesajınız..." required></textarea>
                 <button type="submit">Mesajı Gönder</button>
                 <p id="iletisimDurum" style="color: #10b981; font-weight: 600; display: none;"></p>
             </form>

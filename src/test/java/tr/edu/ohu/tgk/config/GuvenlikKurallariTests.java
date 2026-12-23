@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class GuvenlikKurallariTests {
 
-    private static final String ETKINLIK_JSON = "{\"baslik\":\"Test\",\"tur\":\"Etkinlik\"}";
+    private static final String ETKINLIK_JSON = "{\"baslik\":\"Test\",\"tur\":\"Etkinlik\",\"tarih\":\"2027-01-01\"}";
     private static final String ILETISIM_JSON =
             "{\"adSoyad\":\"Test\",\"email\":\"t@example.com\",\"konu\":\"Soru\",\"mesaj\":\"Merhaba\"}";
 

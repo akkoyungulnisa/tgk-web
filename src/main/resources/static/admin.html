@@ -33,16 +33,16 @@
         <section>
             <h2>Yeni Etkinlik / Duyuru Ekle</h2>
             <form id="etkinlikForm">
-                <input type="text" id="etkinlikBaslik" placeholder="Başlık (Örn: Makale Atölyesi #1)" required>
+                <input type="text" id="etkinlikBaslik" maxlength="255" placeholder="Başlık (Örn: Makale Atölyesi #1)" required>
                 <select id="etkinlikTur">
                     <option value="Etkinlik">Etkinlik</option>
                     <option value="Duyuru">Duyuru</option>
                 </select>
                 <input type="date" id="etkinlikTarih" required>
-                <input type="text" id="etkinlikSaat" placeholder="Saat (Örn: 14:00 - Opsiyonel)">
-                <input type="text" id="etkinlikKonum" placeholder="Konum / Platform (Örn: Mühendislik Fak. veya YouTube)">
-                <textarea id="etkinlikAciklama" placeholder="Kısa Açıklama"></textarea>
-                <input type="url" id="etkinlikLink" placeholder="Başvuru / Yayın Linki (Opsiyonel, https://...)">
+                <input type="text" id="etkinlikSaat" maxlength="255" placeholder="Saat (Örn: 14:00 - Opsiyonel)">
+                <input type="text" id="etkinlikKonum" maxlength="255" placeholder="Konum / Platform (Örn: Mühendislik Fak. veya YouTube)">
+                <textarea id="etkinlikAciklama" maxlength="1000" placeholder="Kısa Açıklama"></textarea>
+                <input type="url" id="etkinlikLink" maxlength="255" placeholder="Başvuru / Yayın Linki (Opsiyonel, https://...)">
                 <button type="submit">Etkinlik / Duyuru Ekle</button>
             </form>
             <div id="etkinlikListesi" class="kart-grid"></div>
@@ -51,10 +51,10 @@
         <section>
             <h2>Yönetim Kurulu / Ekip Üyesi Ekle</h2>
             <form id="ekipForm">
-                <input type="text" id="ekipAdSoyad" placeholder="Ad Soyad" required>
-                <input type="text" id="ekipGorev" placeholder="Görev (Örn: Kulüp Başkanı, Başkan Yardımcısı, Komite Lideri)" required>
-                <input type="text" id="ekipBolum" placeholder="Bölüm / Sınıf (Opsiyonel, Örn: Bilgisayar Mühendisliği)">
-                <input type="url" id="ekipSosyal" placeholder="LinkedIn / GitHub Linki (Opsiyonel, https://...)">
+                <input type="text" id="ekipAdSoyad" maxlength="255" placeholder="Ad Soyad" required>
+                <input type="text" id="ekipGorev" maxlength="255" placeholder="Görev (Örn: Kulüp Başkanı, Başkan Yardımcısı, Komite Lideri)" required>
+                <input type="text" id="ekipBolum" maxlength="255" placeholder="Bölüm / Sınıf (Opsiyonel, Örn: Bilgisayar Mühendisliği)">
+                <input type="url" id="ekipSosyal" maxlength="255" placeholder="LinkedIn / GitHub Linki (Opsiyonel, https://...)">
                 <input type="file" id="ekipDosya" accept="image/jpeg,image/png,image/gif,image/webp">
                 <button type="submit">Üye Ekle</button>
             </form>
@@ -64,9 +64,9 @@
         <section>
             <h2>Yeni İş Birliği Ekle</h2>
             <form id="isBirligiForm">
-                <input type="text" id="kurumAdi" placeholder="Kurum Adı" required>
-                <input type="text" id="tur" placeholder="Tür (Sponsorluk, Eğitim, Topluluk...)">
-                <textarea id="aciklama" placeholder="Açıklama"></textarea>
+                <input type="text" id="kurumAdi" maxlength="255" placeholder="Kurum Adı" required>
+                <input type="text" id="tur" maxlength="255" placeholder="Tür (Sponsorluk, Eğitim, Topluluk...)">
+                <textarea id="aciklama" maxlength="1000" placeholder="Açıklama"></textarea>
                 <input type="file" id="isBirligiDosya" accept="image/jpeg,image/png,image/gif,image/webp">
                 <button type="submit">İş Birliği Ekle</button>
             </form>
@@ -76,8 +76,8 @@
         <section>
             <h2>Etkinlik Fotoğrafı Yükle</h2>
             <form id="galeriForm">
-                <input type="text" id="baslik" placeholder="Fotoğraf Başlığı" required>
-                <input type="text" id="kategori" placeholder="Kategori (Atölye, Yarışma, Tanışma...)" required>
+                <input type="text" id="baslik" maxlength="255" placeholder="Fotoğraf Başlığı" required>
+                <input type="text" id="kategori" maxlength="255" placeholder="Kategori (Atölye, Yarışma, Tanışma...)" required>
                 <input type="date" id="tarih" required>
                 <input type="file" id="dosya" accept="image/jpeg,image/png,image/gif,image/webp" required>
                 <button type="submit">Fotoğrafı Yükle</button>

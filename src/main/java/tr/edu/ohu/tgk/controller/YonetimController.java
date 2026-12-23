@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
+import tr.edu.ohu.tgk.dto.EkipUyesiIstegi;
 import tr.edu.ohu.tgk.model.YonetimUyesi;
 import tr.edu.ohu.tgk.repository.YonetimUyesiRepository;
 import tr.edu.ohu.tgk.service.GorselDepolama;
@@ -25,19 +27,11 @@ public class YonetimController {
     }
 
     @PostMapping
-    public ResponseEntity<?> ekle(
-            @RequestParam("adSoyad") String adSoyad,
-            @RequestParam("gorev") String gorev,
-            @RequestParam(value = "bolum", required = false) String bolum,
-            @RequestParam(value = "sosyalLink", required = false) String sosyalLink,
+    public ResponseEntity<YonetimUyesi> ekle(
+            @Valid @ModelAttribute EkipUyesiIstegi istek,
             @RequestParam(value = "dosya", required = false) MultipartFile dosya
     ) throws IOException {
-
-        YonetimUyesi uye = new YonetimUyesi();
-        uye.setAdSoyad(adSoyad);
-        uye.setGorev(gorev);
-        uye.setBolum(bolum);
-        uye.setSosyalLink(sosyalLink);
+        YonetimUyesi uye = istek.entityOlustur();
 
         if (dosya != null && !dosya.isEmpty()) {
             String benzersizAd = gorselDepolama.kaydet(dosya, "ekip");
@@ -45,7 +39,12 @@ public class YonetimController {
             uye.setFotoUrl("/uploads/" + benzersizAd);
         }
 
-        return ResponseEntity.ok(repository.save(uye));
+        try {
+            return ResponseEntity.ok(repository.save(uye));
+        } catch (RuntimeException e) {
+            gorselDepolama.sil(uye.getDosyaAdi());
+            throw e;
+        }
     }
 
     @DeleteMapping("/{id}")

@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
+import tr.edu.ohu.tgk.dto.IsBirligiIstegi;
 import tr.edu.ohu.tgk.model.IsBirligi;
 import tr.edu.ohu.tgk.repository.IsBirligiRepository;
 import tr.edu.ohu.tgk.service.GorselDepolama;
@@ -25,17 +27,11 @@ public class IsBirligiController {
     }
 
     @PostMapping
-    public ResponseEntity<?> ekle(
-            @RequestParam("kurumAdi") String kurumAdi,
-            @RequestParam(value = "tur", required = false) String tur,
-            @RequestParam(value = "aciklama", required = false) String aciklama,
+    public ResponseEntity<IsBirligi> ekle(
+            @Valid @ModelAttribute IsBirligiIstegi istek,
             @RequestParam(value = "dosya", required = false) MultipartFile dosya
     ) throws IOException {
-
-        IsBirligi isBirligi = new IsBirligi();
-        isBirligi.setKurumAdi(kurumAdi);
-        isBirligi.setTur(tur);
-        isBirligi.setAciklama(aciklama);
+        IsBirligi isBirligi = istek.entityOlustur();
 
         if (dosya != null && !dosya.isEmpty()) {
             String benzersizAd = gorselDepolama.kaydet(dosya, "isbirligi");
@@ -43,7 +39,12 @@ public class IsBirligiController {
             isBirligi.setLogoUrl("/uploads/" + benzersizAd);
         }
 
-        return ResponseEntity.ok(isBirligiRepository.save(isBirligi));
+        try {
+            return ResponseEntity.ok(isBirligiRepository.save(isBirligi));
+        } catch (RuntimeException e) {
+            gorselDepolama.sil(isBirligi.getDosyaAdi());
+            throw e;
+        }
     }
 
     @DeleteMapping("/{id}")

@@ -3,6 +3,8 @@ package tr.edu.ohu.tgk.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import tr.edu.ohu.tgk.dto.EtkinlikIstegi;
 import tr.edu.ohu.tgk.model.EtkinlikDuyuru;
 import tr.edu.ohu.tgk.repository.EtkinlikDuyuruRepository;
 
@@ -21,8 +23,9 @@ public class EtkinlikDuyuruController {
     }
 
     @PostMapping
-    public ResponseEntity<EtkinlikDuyuru> ekle(@RequestBody EtkinlikDuyuru etkinlik) {
-        return ResponseEntity.ok(repository.save(etkinlik));
+    public ResponseEntity<EtkinlikDuyuru> ekle(@Valid @RequestBody EtkinlikIstegi istek) {
+        // Entity istemciden alınmaz: gövdedeki "id" yok sayılır, mevcut kayıt ezilemez
+        return ResponseEntity.ok(repository.save(istek.entityOlustur()));
     }
 
     @DeleteMapping("/{id}")

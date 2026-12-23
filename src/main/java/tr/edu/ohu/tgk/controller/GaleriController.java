@@ -4,12 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
+import tr.edu.ohu.tgk.dto.GaleriFotoIstegi;
 import tr.edu.ohu.tgk.model.EtkinlikFotografi;
 import tr.edu.ohu.tgk.repository.EtkinlikFotografiRepository;
 import tr.edu.ohu.tgk.service.GorselDepolama;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -29,24 +30,19 @@ public class GaleriController {
     }
 
     @PostMapping("/yukle")
-    public ResponseEntity<?> fotografYukle(
-            @RequestParam("dosya") MultipartFile dosya,
-            @RequestParam("baslik") String baslik,
-            @RequestParam("kategori") String kategori,
-            @RequestParam("tarih") String tarihStr
+    public ResponseEntity<EtkinlikFotografi> fotografYukle(
+            @Valid @ModelAttribute GaleriFotoIstegi istek,
+            @RequestParam(value = "dosya", required = false) MultipartFile dosya
     ) throws IOException {
-
+        // Metin alanları burada zaten doğrulanmış durumda; dosya ancak bundan sonra diske yazılır.
         // Tür dosya içeriğinden doğrulanır, uzantıyı sunucu belirler (bkz. GorselDepolama)
         String benzersizAd = gorselDepolama.kaydet(dosya, "galeri");
-
-        EtkinlikFotografi foto = new EtkinlikFotografi();
-        foto.setBaslik(baslik);
-        foto.setKategori(kategori);
-        foto.setTarih(LocalDate.parse(tarihStr));
-        foto.setDosyaAdi(benzersizAd);
-        foto.setResimUrl("/uploads/" + benzersizAd);
-
-        return ResponseEntity.ok(galeriRepository.save(foto));
+        try {
+            return ResponseEntity.ok(galeriRepository.save(istek.entityOlustur(benzersizAd)));
+        } catch (RuntimeException e) {
+            gorselDepolama.sil(benzersizAd); // kayıt oluşmadıysa dosya sahipsiz kalmasın
+            throw e;
+        }
     }
 
     @DeleteMapping("/{id}")

@@ -65,7 +65,7 @@ async function hataMesaji(yanit) {
         metin = (await yanit.text()).trim();
     } catch (_) { /* gövde okunamadı */ }
     // Sunucunun düz metin açıklaması varsa (ör. "Desteklenmeyen dosya...") onu göster
-    if (metin && !metin.startsWith("{") && !metin.startsWith("<") && metin.length <= 300) {
+    if (metin && !metin.startsWith("{") && !metin.startsWith("<") && metin.length <= 1000) {
         return metin;
     }
     switch (yanit.status) {
