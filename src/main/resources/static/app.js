@@ -251,31 +251,31 @@ document.addEventListener("keydown", (e) => {
 
 async function mesajSil(id) {
     if (!confirm("Bu mesaj silinsin mi?")) return;
-    await fetch(`/api/iletisim/${id}`, { method: "DELETE" });
+    await fetch(`/api/iletisim/${id}`, { method: "DELETE", headers: csrfBasliklari() });
     mesajlariYukle();
 }
 
 async function etkinlikSil(id) {
     if (!confirm("Bu etkinlik/duyuru silinsin mi?")) return;
-    await fetch(`/api/etkinlikler/${id}`, { method: "DELETE" });
+    await fetch(`/api/etkinlikler/${id}`, { method: "DELETE", headers: csrfBasliklari() });
     etkinlikleriYukle();
 }
 
 async function ekipSil(id) {
     if (!confirm("Bu ekip üyesi silinsin mi?")) return;
-    await fetch(`/api/ekip/${id}`, { method: "DELETE" });
+    await fetch(`/api/ekip/${id}`, { method: "DELETE", headers: csrfBasliklari() });
     ekibiYukle();
 }
 
 async function isBirligiSil(id) {
     if (!confirm("Bu iş birliği silinsin mi?")) return;
-    await fetch(`/api/is-birlikleri/${id}`, { method: "DELETE" });
+    await fetch(`/api/is-birlikleri/${id}`, { method: "DELETE", headers: csrfBasliklari() });
     isBirlikleriniYukle();
 }
 
 async function fotoSil(id) {
     if (!confirm("Bu fotoğraf silinsin mi?")) return;
-    await fetch(`/api/galeri/${id}`, { method: "DELETE" });
+    await fetch(`/api/galeri/${id}`, { method: "DELETE", headers: csrfBasliklari() });
     galeriyiYukle("Tümü");
 }
 
@@ -289,7 +289,7 @@ document.getElementById("iletisimForm")?.addEventListener("submit", async (e) =>
     };
     const yanit = await fetch("/api/iletisim", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: csrfBasliklari({ "Content-Type": "application/json" }),
         body: JSON.stringify(veri)
     });
     if (yanit.ok) {
@@ -313,7 +313,7 @@ document.getElementById("etkinlikForm")?.addEventListener("submit", async (e) =>
     };
     await fetch("/api/etkinlikler", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: csrfBasliklari({ "Content-Type": "application/json" }),
         body: JSON.stringify(veri)
     });
     e.target.reset();
@@ -335,6 +335,7 @@ document.getElementById("ekipForm")?.addEventListener("submit", async (e) => {
 
     await fetch("/api/ekip", {
         method: "POST",
+        headers: csrfBasliklari(),
         body: formData
     });
     e.target.reset();
@@ -355,6 +356,7 @@ document.getElementById("isBirligiForm")?.addEventListener("submit", async (e) =
 
     await fetch("/api/is-birlikleri", {
         method: "POST",
+        headers: csrfBasliklari(),
         body: formData
     });
     e.target.reset();
@@ -371,6 +373,7 @@ document.getElementById("galeriForm")?.addEventListener("submit", async (e) => {
 
     await fetch("/api/galeri/yukle", {
         method: "POST",
+        headers: csrfBasliklari(),
         body: formData
     });
     e.target.reset();

@@ -58,7 +58,7 @@ class YoneticiSifresiTests {
             hata = t;
         }
         assertThat(hata).as("şifresiz uygulama açılmamalı").isNotNull();
-        Throwable kok = hata;
+        Throwable kok = java.util.Objects.requireNonNull(hata);
         while (kok.getCause() != null) kok = kok.getCause();
         assertThat(kok).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Yönetici şifresi tanımlı değil");

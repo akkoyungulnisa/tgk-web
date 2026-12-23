@@ -1,5 +1,12 @@
 package tr.edu.ohu.tgk.config;
 
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +20,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -27,17 +39,31 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+            // CSRF açık: token XSRF-TOKEN çerezinde; JS istekleri X-XSRF-TOKEN başlığıyla,
+            // klasik formlar (giriş/çıkış) gizli _csrf alanıyla geri gönderir (bkz. static/csrf.js).
+            // Token sayfa gövdesine yazılmadığı için maskesiz (plain) işleyici kullanılıyor.
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+            )
+            .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/style.css", "/app.js", "/logo.jpg", "/uploads/**", "/admin-giris.html", "/h2-console/**").permitAll()
+                // Herkese açık sayfalar ve dosyalar (açık izin listesi)
+                .requestMatchers(HttpMethod.GET,
+                        "/", "/index.html", "/admin-giris.html",
+                        "/style.css", "/app.js", "/csrf.js", "/logo.jpg", "/favicon.ico",
+                        "/uploads/**").permitAll()
+                .requestMatchers("/error").permitAll()
+                // Herkese açık API
                 .requestMatchers(HttpMethod.GET, "/api/is-birlikleri/**", "/api/galeri/**", "/api/etkinlikler/**", "/api/ekip/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/iletisim").permitAll()
+                // Yönetici
                 .requestMatchers(HttpMethod.GET, "/api/iletisim/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
-                .requestMatchers("/admin.html").hasRole("ADMIN")
-                .anyRequest().permitAll()
+                .requestMatchers(HttpMethod.GET, "/admin.html").hasRole("ADMIN")
+                // Listede olmayan her istek reddedilir; yeni uçlar bilinçli olarak eklenmeli
+                .anyRequest().denyAll()
             )
             .formLogin(form -> form
                 .loginPage("/admin-giris.html")
@@ -94,5 +120,21 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * CSRF token'ı varsayılan olarak ihtiyaç duyulana kadar üretilmez. Bu filtre her istekte token'ı
+     * yükler ki XSRF-TOKEN çerezi sayfa ilk açıldığında (ve girişten sonra yenilendiğinde) gönderilsin.
+     */
+    static final class CsrfCookieFilter extends OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+            if (token != null) {
+                token.getToken();
+            }
+            chain.doFilter(request, response);
+        }
     }
 }
