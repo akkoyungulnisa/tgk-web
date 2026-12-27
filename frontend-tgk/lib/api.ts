@@ -58,9 +58,9 @@ export function guvenliUrl(deger: unknown): string {
   return "";
 }
 
-export function guvenliId(deger: unknown): number {
-  const id = Number(deger);
-  return Number.isSafeInteger(id) ? id : 0;
+export function guvenliId(deger: unknown): string {
+  const metin = String(deger ?? "").trim();
+  return /^[a-zA-Z0-9_-]+$/.test(metin) ? metin : "";
 }
 
 // ---------- CSRF ----------
